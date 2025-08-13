@@ -15,7 +15,7 @@ public struct GameBoard<Game: store, key> has key, store {
     game_board: Game,
 }
 
-public fun init_game_board<Game: store, key>( ,ctx: &mut TxContext) {
+public fun init_game_board<Game: store, key>(ctx: &mut TxContext) {
 
 }
 
