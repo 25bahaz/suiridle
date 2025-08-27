@@ -1,0 +1,271 @@
+extends layout
+
+block content
+  h1.text-center.mb-5
+    i.fas.fa-gamepad.me-2
+    | Choose Your Game
+
+  // Game Selection
+  .row.g-4.mb-5
+    .col-md-6
+      .card.h-100.shadow
+        .card-header.bg-primary.text-white
+          h3.mb-0
+            i.fas.fa-th.me-2
+            | Sudoku
+        .card-body
+          p.card-text Challenge yourself with classic 9x9 Sudoku puzzles. Each puzzle is unique and verified on the blockchain.
+          
+          .mb-3
+            h5 Difficulty Levels:
+            .btn-group.w-100(role="group")
+              button.btn.btn-outline-primary.active(type="button", data-difficulty="easy") Easy
+              button.btn.btn-outline-primary(type="button", data-difficulty="medium") Medium
+              button.btn.btn-outline-primary(type="button", data-difficulty="hard") Hard
+          
+          .d-grid
+            button.btn.btn-primary.btn-lg#createSudoku
+              i.fas.fa-plus.me-2
+              | Create New Sudoku Game
+    
+    .col-md-6
+      .card.h-100.shadow
+        .card-header.bg-success.text-white
+          h3.mb-0
+            i.fas.fa-route.me-2
+            | Mysten Labyrinth
+        .card-body
+          p.card-text Navigate through procedurally generated mazes. Find the shortest path to complete each level.
+          
+          .mb-3
+            h5 Maze Size:
+            .btn-group.w-100(role="group")
+              button.btn.btn-outline-success.active(type="button", data-size="9") 9x9
+              button.btn.btn-outline-success(type="button", data-size="15") 15x15
+              button.btn.btn-outline-success(type="button", data-size="21") 21x21
+          
+          .d-grid
+            button.btn.btn-success.btn-lg#createMaze
+              i.fas.fa-plus.me-2
+              | Create New Maze Game
+
+  // Recent Games
+  if user
+    section.recent-games.mb-5
+      h2.mb-4
+        i.fas.fa-history.me-2
+        | Recent Games
+      
+      .table-responsive
+        table.table.table-hover
+          thead.table-dark
+            tr
+              th Game Type
+              th Created
+              th Status
+              th Score
+              th Actions
+          tbody#recentGamesTable
+            tr
+              td(colspan="5").text-center.text-muted
+                i.fas.fa-spinner.fa-spin.me-2
+                | Loading recent games...
+
+  // Game Creation Modal
+  #gameModal.modal.fade(tabindex="-1")
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5.modal-title#gameModalTitle Create New Game
+          button.btn-close(type="button", data-bs-dismiss="modal")
+        .modal-body
+          #gameModalBody
+            p.text-muted Please wait while we create your game...
+        .modal-footer
+          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Cancel
+          button.btn.btn-primary#confirmGame(type="button", disabled) Create Game
+
+  // Game Instructions
+  section.instructions.mb-5
+    .row
+      .col-md-6
+        .card
+          .card-header
+            h4.mb-0
+              i.fas.fa-info-circle.me-2
+              | How to Play Sudoku
+          .card-body
+            ul.list-unstyled
+              li
+                i.fas.fa-check.text-success.me-2
+                | Fill the 9x9 grid with numbers 1-9
+              li
+                i.fas.fa-check.text-success.me-2
+                | Each row, column, and 3x3 box must contain all numbers
+              li
+                i.fas.fa-check.text-success.me-2
+                | Submit your solution to verify on-chain
+              li
+                i.fas.fa-check.text-success.me-2
+                | Earn points based on completion time and accuracy
+      
+      .col-md-6
+        .card
+          .card-header
+            h4.mb-0
+              i.fas.fa-info-circle.me-2
+              | How to Play Maze
+          .card-body
+            ul.list-unstyled
+              li
+                i.fas.fa-check.text-success.me-2
+                | Navigate from start to finish
+              li
+                i.fas.fa-check.text-success.me-2
+                | Use arrow keys or click to move
+              li
+                i.fas.fa-check.text-success.me-2
+                | Find the shortest path for maximum points
+              li
+                i.fas.fa-check.text-success.me-2
+                | Submit your path for on-chain verification
+
+block scripts
+  script.
+    let selectedDifficulty = 'easy';
+    let selectedSize = 9;
+    let currentGameType = null;
+
+    // Difficulty selection for Sudoku
+    document.querySelectorAll('[data-difficulty]').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('[data-difficulty]').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        selectedDifficulty = this.dataset.difficulty;
+      });
+    });
+
+    // Size selection for Maze
+    document.querySelectorAll('[data-size]').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        selectedSize = parseInt(this.dataset.size);
+      });
+    });
+
+    // Create Sudoku game
+    document.getElementById('createSudoku').addEventListener('click', function() {
+      currentGameType = 'sudoku';
+      showGameModal('Creating Sudoku Game...', 'Please wait while we generate a new Sudoku puzzle...');
+      
+      // Here you would call your API to create a Sudoku game
+      // For now, we'll simulate the process
+      setTimeout(() => {
+        document.getElementById('gameModalBody').innerHTML = `
+          <div class="text-center">
+            <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
+            <h5>Sudoku Game Created!</h5>
+            <p class="text-muted">Difficulty: ${selectedDifficulty}</p>
+            <p>Your game has been created and is ready to play.</p>
+          </div>
+        `;
+        document.getElementById('confirmGame').disabled = false;
+        document.getElementById('confirmGame').textContent = 'Start Playing';
+      }, 2000);
+    });
+
+    // Create Maze game
+    document.getElementById('createMaze').addEventListener('click', function() {
+      currentGameType = 'maze';
+      showGameModal('Creating Maze Game...', 'Please wait while we generate a new maze...');
+      
+      // Here you would call your API to create a Maze game
+      setTimeout(() => {
+        document.getElementById('gameModalBody').innerHTML = `
+          <div class="text-center">
+            <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
+            <h5>Maze Game Created!</h5>
+            <p class="text-muted">Size: ${selectedSize}x${selectedSize}</p>
+            <p>Your maze has been generated and is ready to play.</p>
+          </div>
+        `;
+        document.getElementById('confirmGame').disabled = false;
+        document.getElementById('confirmGame').textContent = 'Start Playing';
+      }, 2000);
+    });
+
+    // Confirm game creation
+    document.getElementById('confirmGame').addEventListener('click', function() {
+      if (currentGameType === 'sudoku') {
+        window.location.href = `/games/sudoku?difficulty=${selectedDifficulty}`;
+      } else if (currentGameType === 'maze') {
+        window.location.href = `/games/maze?size=${selectedSize}`;
+      }
+    });
+
+    function showGameModal(title, body) {
+      document.getElementById('gameModalTitle').textContent = title;
+      document.getElementById('gameModalBody').innerHTML = `
+        <div class="text-center">
+          <i class="fas fa-spinner fa-spin fa-3x mb-3"></i>
+          <p>${body}</p>
+        </div>
+      `;
+      document.getElementById('confirmGame').disabled = true;
+      document.getElementById('confirmGame').textContent = 'Creating...';
+      
+      const modal = new bootstrap.Modal(document.getElementById('gameModal'));
+      modal.show();
+    }
+
+    // Load recent games if user is logged in
+    if (document.querySelector('#recentGamesTable')) {
+      fetch('/api/games/history/#{user ? user.suiAddress : ""}?limit=5')
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.data.history.length > 0) {
+            const tableBody = document.getElementById('recentGamesTable');
+            tableBody.innerHTML = data.data.history.map(game => `
+              <tr>
+                <td>
+                  <i class="fas fa-${game.gameType === 'Sudoku' ? 'th' : 'route'} me-2"></i>
+                  ${game.gameType}
+                </td>
+                <td>${new Date(game.createdAt).toLocaleDateString()}</td>
+                <td>
+                  <span class="badge bg-${game.isCompleted ? 'success' : 'warning'}">
+                    ${game.isCompleted ? 'Completed' : 'In Progress'}
+                  </span>
+                </td>
+                <td>${game.score}</td>
+                <td>
+                  <a href="/games/${game.gameType.toLowerCase()}/${game.id}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-play me-1"></i>Play
+                  </a>
+                </td>
+              </tr>
+            `).join('');
+          } else {
+            document.getElementById('recentGamesTable').innerHTML = `
+              <tr>
+                <td colspan="5" class="text-center text-muted">
+                  <i class="fas fa-info-circle me-2"></i>
+                  No games played yet. Start your first game!
+                </td>
+              </tr>
+            `;
+          }
+        })
+        .catch(error => {
+          console.error('Error loading recent games:', error);
+          document.getElementById('recentGamesTable').innerHTML = `
+            <tr>
+              <td colspan="5" class="text-center text-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Error loading recent games
+              </td>
+            </tr>
+          `;
+        });
+    }

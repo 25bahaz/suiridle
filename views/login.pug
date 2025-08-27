@@ -1,0 +1,143 @@
+extends layout
+
+block content
+  .row.justify-content-center
+    .col-md-6.col-lg-4
+      .card.shadow
+        .card-header.bg-primary.text-white.text-center
+          h3.mb-0
+            i.fas.fa-sign-in-alt.me-2
+            | Login
+        .card-body
+          form#loginForm
+            .mb-3
+              label.form-label(for="email") Email Address
+              input.form-control#email(type="email", required, placeholder="Enter your email")
+              .invalid-feedback Please enter a valid email address.
+            
+            .mb-3
+              label.form-label(for="password") Password
+              .input-group
+                input.form-control#password(type="password", required, placeholder="Enter your password")
+                button.btn.btn-outline-secondary#togglePassword(type="button")
+                  i.fas.fa-eye
+              .invalid-feedback Please enter your password.
+            
+            .mb-3.form-check
+              input.form-check-input#rememberMe(type="checkbox")
+              label.form-check-label(for="rememberMe") Remember me
+            
+            .d-grid
+              button.btn.btn-primary.btn-lg#loginBtn(type="submit")
+                i.fas.fa-sign-in-alt.me-2
+                | Login
+            
+            .text-center.mt-3
+              a.text-decoration-none(href="/forgot-password") Forgot your password?
+        
+        .card-footer.text-center
+          p.mb-0
+            | Don't have an account? 
+            a.text-decoration-none(href="/register") Sign up here
+
+block scripts
+  script.
+    // Toggle password visibility
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      const passwordField = document.getElementById('password');
+      const icon = this.querySelector('i');
+      
+      if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        passwordField.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    });
+
+    // Form submission
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const loginBtn = document.getElementById('loginBtn');
+      
+      // Reset validation
+      document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+      
+      // Validate email
+      if (!email || !email.includes('@')) {
+        document.getElementById('email').classList.add('is-invalid');
+        return;
+      }
+      
+      // Validate password
+      if (!password || password.length < 6) {
+        document.getElementById('password').classList.add('is-invalid');
+        return;
+      }
+      
+      // Disable button and show loading
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Logging in...';
+      
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          // Store token in localStorage
+          localStorage.setItem('token', data.data.token);
+          localStorage.setItem('user', JSON.stringify(data.data.user));
+          
+          // Show success message
+          showAlert('Login successful! Redirecting...', 'success');
+          
+          // Redirect to dashboard
+          setTimeout(() => {
+            window.location.href = '/dashboard';
+          }, 1000);
+        } else {
+          showAlert(data.error || 'Login failed', 'danger');
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        showAlert('An error occurred during login', 'danger');
+      } finally {
+        // Re-enable button
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Login';
+      }
+    });
+
+    function showAlert(message, type) {
+      // Remove existing alerts
+      const existingAlert = document.querySelector('.alert');
+      if (existingAlert) {
+        existingAlert.remove();
+      }
+      
+      // Create new alert
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+      alertDiv.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      `;
+      
+      // Insert alert before the form
+      const form = document.getElementById('loginForm');
+      form.parentNode.insertBefore(alertDiv, form);
+    }

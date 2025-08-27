@@ -1,0 +1,217 @@
+extends layout
+
+block content
+  .row.justify-content-center
+    .col-md-6.col-lg-5
+      .card.shadow
+        .card-header.bg-success.text-white.text-center
+          h3.mb-0
+            i.fas.fa-user-plus.me-2
+            | Create Account
+        .card-body
+          form#registerForm
+            .row
+              .col-md-6.mb-3
+                label.form-label(for="username") Username
+                input.form-control#username(type="text", required, placeholder="Choose a username")
+                .invalid-feedback Please choose a username.
+              
+              .col-md-6.mb-3
+                label.form-label(for="email") Email Address
+                input.form-control#email(type="email", required, placeholder="Enter your email")
+                .invalid-feedback Please enter a valid email address.
+            
+            .mb-3
+              label.form-label(for="suiAddress") Sui Wallet Address
+              input.form-control#suiAddress(type="text", required, placeholder="Enter your Sui wallet address")
+              .form-text.text-muted This will be used to track your games on the blockchain
+              .invalid-feedback Please enter a valid Sui wallet address.
+            
+            .mb-3
+              label.form-label(for="password") Password
+              .input-group
+                input.form-control#password(type="password", required, placeholder="Create a password")
+                button.btn.btn-outline-secondary#togglePassword(type="button")
+                  i.fas.fa-eye
+              .form-text.text-muted Password must be at least 8 characters long
+              .invalid-feedback Password must be at least 8 characters long.
+            
+            .mb-3
+              label.form-label(for="confirmPassword") Confirm Password
+              .input-group
+                input.form-control#confirmPassword(type="password", required, placeholder="Confirm your password")
+                button.btn.btn-outline-secondary#toggleConfirmPassword(type="button")
+                  i.fas.fa-eye
+              .invalid-feedback Passwords do not match.
+            
+            .mb-3.form-check
+              input.form-check-input#agreeTerms(type="checkbox", required)
+              label.form-check-label(for="agreeTerms")
+                | I agree to the 
+                a(href="/terms", target="_blank") Terms of Service
+                |  and 
+                a(href="/privacy", target="_blank") Privacy Policy
+              .invalid-feedback You must agree to the terms and conditions.
+            
+            .d-grid
+              button.btn.btn-success.btn-lg#registerBtn(type="submit")
+                i.fas.fa-user-plus.me-2
+                | Create Account
+        
+        .card-footer.text-center
+          p.mb-0
+            | Already have an account? 
+            a.text-decoration-none(href="/login") Login here
+
+block scripts
+  script.
+    // Toggle password visibility
+    function togglePasswordVisibility(fieldId, buttonId) {
+      document.getElementById(buttonId).addEventListener('click', function() {
+        const passwordField = document.getElementById(fieldId);
+        const icon = this.querySelector('i');
+        
+        if (passwordField.type === 'password') {
+          passwordField.type = 'text';
+          icon.classList.remove('fa-eye');
+          icon.classList.add('fa-eye-slash');
+        } else {
+          passwordField.type = 'password';
+          icon.classList.remove('fa-eye-slash');
+          icon.classList.add('fa-eye');
+        }
+      });
+    }
+
+    togglePasswordVisibility('password', 'togglePassword');
+    togglePasswordVisibility('confirmPassword', 'toggleConfirmPassword');
+
+    // Form validation
+    function validateForm() {
+      let isValid = true;
+      
+      // Reset validation
+      document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+      
+      // Validate username
+      const username = document.getElementById('username').value;
+      if (!username || username.length < 3) {
+        document.getElementById('username').classList.add('is-invalid');
+        isValid = false;
+      }
+      
+      // Validate email
+      const email = document.getElementById('email').value;
+      if (!email || !email.includes('@') || !email.includes('.')) {
+        document.getElementById('email').classList.add('is-invalid');
+        isValid = false;
+      }
+      
+      // Validate Sui address
+      const suiAddress = document.getElementById('suiAddress').value;
+      if (!suiAddress || !suiAddress.startsWith('0x') || suiAddress.length < 10) {
+        document.getElementById('suiAddress').classList.add('is-invalid');
+        isValid = false;
+      }
+      
+      // Validate password
+      const password = document.getElementById('password').value;
+      if (!password || password.length < 8) {
+        document.getElementById('password').classList.add('is-invalid');
+        isValid = false;
+      }
+      
+      // Validate confirm password
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      if (password !== confirmPassword) {
+        document.getElementById('confirmPassword').classList.add('is-invalid');
+        isValid = false;
+      }
+      
+      // Validate terms agreement
+      const agreeTerms = document.getElementById('agreeTerms').checked;
+      if (!agreeTerms) {
+        document.getElementById('agreeTerms').classList.add('is-invalid');
+        isValid = false;
+      }
+      
+      return isValid;
+    }
+
+    // Form submission
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      if (!validateForm()) {
+        return;
+      }
+      
+      const formData = {
+        username: document.getElementById('username').value,
+        email: document.getElementById('email').value,
+        suiAddress: document.getElementById('suiAddress').value,
+        password: document.getElementById('password').value
+      };
+      
+      const registerBtn = document.getElementById('registerBtn');
+      
+      // Disable button and show loading
+      registerBtn.disabled = true;
+      registerBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Account...';
+      
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          // Store token in localStorage
+          localStorage.setItem('token', data.data.token);
+          localStorage.setItem('user', JSON.stringify(data.data.user));
+          
+          // Show success message
+          showAlert('Account created successfully! Redirecting...', 'success');
+          
+          // Redirect to dashboard
+          setTimeout(() => {
+            window.location.href = '/dashboard';
+          }, 1500);
+        } else {
+          showAlert(data.error || 'Registration failed', 'danger');
+        }
+      } catch (error) {
+        console.error('Registration error:', error);
+        showAlert('An error occurred during registration', 'danger');
+      } finally {
+        // Re-enable button
+        registerBtn.disabled = false;
+        registerBtn.innerHTML = '<i class="fas fa-user-plus me-2"></i>Create Account';
+      }
+    });
+
+    function showAlert(message, type) {
+      // Remove existing alerts
+      const existingAlert = document.querySelector('.alert');
+      if (existingAlert) {
+        existingAlert.remove();
+      }
+      
+      // Create new alert
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+      alertDiv.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      `;
+      
+      // Insert alert before the form
+      const form = document.getElementById('registerForm');
+      form.parentNode.insertBefore(alertDiv, form);
+    }

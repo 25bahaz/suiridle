@@ -1,0 +1,262 @@
+extends layout
+
+block content
+  h1.mb-4
+    i.fas.fa-tachometer-alt.me-2
+    | Dashboard
+
+  // Welcome Section
+  .row.mb-4
+    .col-12
+      .card.bg-gradient-primary.text-white
+        .card-body
+          .row.align-items-center
+            .col-md-8
+              h3 Welcome back, #{user.username}!
+              p.mb-0 Ready to solve some puzzles? Check out your stats and recent games below.
+            .col-md-4.text-md-end
+              a.btn.btn-light(href="/games")
+                i.fas.fa-play.me-2
+                | Start New Game
+
+  // Stats Cards
+  .row.mb-4
+    .col-md-3.mb-3
+      .card.text-center.h-100
+        .card-body
+          i.fas.fa-gamepad.fa-2x.text-primary.mb-2
+          h4.card-title#totalGames 0
+          p.card-text Total Games
+    .col-md-3.mb-3
+      .card.text-center.h-100
+        .card-body
+          i.fas.fa-trophy.fa-2x.text-warning.mb-2
+          h4.card-title#totalScore 0
+          p.card-text Total Score
+    .col-md-3.mb-3
+      .card.text-center.h-100
+        .card-body
+          i.fas.fa-check-circle.fa-2x.text-success.mb-2
+          h4.card-title#completedGames 0
+          p.card-text Completed
+    .col-md-3.mb-3
+      .card.text-center.h-100
+        .card-body
+          i.fas.fa-star.fa-2x.text-info.mb-2
+          h4.card-title#averageScore 0
+          p.card-text Avg Score
+
+  // Game Type Breakdown
+  .row.mb-4
+    .col-md-6.mb-3
+      .card
+        .card-header
+          h5.mb-0
+            i.fas.fa-th.me-2
+            | Sudoku Stats
+        .card-body
+          .row.text-center
+            .col-6
+              h3#sudokuGames 0
+              p.text-muted Games Played
+            .col-6
+              h3#sudokuScore 0
+              p.text-muted Total Score
+    
+    .col-md-6.mb-3
+      .card
+        .card-header
+          h5.mb-0
+            i.fas.fa-route.me-2
+            | Maze Stats
+        .card-body
+          .row.text-center
+            .col-6
+              h3#mazeGames 0
+              p.text-muted Games Played
+            .col-6
+              h3#mazeScore 0
+              p.text-muted Total Score
+
+  // Recent Games
+  .row.mb-4
+    .col-12
+      .card
+        .card-header.d-flex.justify-content-between.align-items-center
+          h5.mb-0
+            i.fas.fa-history.me-2
+            | Recent Games
+          a.btn.btn-sm.btn-primary(href="/games/history")
+            View All
+        .card-body
+          .table-responsive
+            table.table.table-hover
+              thead
+                tr
+                  th Game Type
+                  th Created
+                  th Status
+                  th Score
+                  th Actions
+              tbody#recentGamesTable
+                tr
+                  td(colspan="5").text-center.text-muted
+                    i.fas.fa-spinner.fa-spin.me-2
+                    | Loading recent games...
+
+  // Quick Actions
+  .row.mb-4
+    .col-12
+      .card
+        .card-header
+          h5.mb-0
+            i.fas.fa-bolt.me-2
+            | Quick Actions
+        .card-body
+          .row.g-3
+            .col-md-3
+              a.btn.btn-outline-primary.w-100(href="/games/sudoku")
+                i.fas.fa-th.me-2
+                | Play Sudoku
+            .col-md-3
+              a.btn.btn-outline-success.w-100(href="/games/maze")
+                i.fas.fa-route.me-2
+                | Play Maze
+            .col-md-3
+              a.btn.btn-outline-info.w-100(href="/leaderboard")
+                i.fas.fa-trophy.me-2
+                | View Leaderboard
+            .col-md-3
+              a.btn.btn-outline-secondary.w-100(href="/profile")
+                i.fas.fa-user-edit.me-2
+                | Edit Profile
+
+  // Network Status
+  .row
+    .col-12
+      .card
+        .card-header
+          h5.mb-0
+            i.fas.fa-network-wired.me-2
+            | Sui Network Status
+        .card-body
+          .row
+            .col-md-3
+              p.mb-1
+                strong Network: 
+                span#networkName -
+            .col-md-3
+              p.mb-1
+                strong Latest Checkpoint: 
+                span#latestCheckpoint -
+            .col-md-3
+              p.mb-1
+                strong Protocol Version: 
+                span#protocolVersion -
+            .col-md-3
+              p.mb-1
+                strong Your Address: 
+                code #{user.suiAddress}
+
+block scripts
+  script.
+    // Load user stats
+    async function loadUserStats() {
+      try {
+        const response = await fetch('/api/games/stats/#{user ? user.suiAddress : ""}');
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('totalGames').textContent = data.data.totalGames;
+          document.getElementById('totalScore').textContent = data.data.totalScore;
+          document.getElementById('completedGames').textContent = data.data.completedGames;
+          document.getElementById('averageScore').textContent = Math.round(data.data.averageScore);
+          
+          // Game type breakdown
+          document.getElementById('sudokuGames').textContent = data.data.sudokuGames;
+          document.getElementById('mazeGames').textContent = data.data.mazeGames;
+          
+          // Calculate scores by game type (this would need to be implemented in the backend)
+          document.getElementById('sudokuScore').textContent = 'N/A';
+          document.getElementById('mazeScore').textContent = 'N/A';
+        }
+      } catch (error) {
+        console.error('Error loading user stats:', error);
+      }
+    }
+
+    // Load recent games
+    async function loadRecentGames() {
+      try {
+        const response = await fetch('/api/games/history/#{user ? user.suiAddress : ""}?limit=10');
+        const data = await response.json();
+        
+        const tableBody = document.getElementById('recentGamesTable');
+        
+        if (data.success && data.data.history.length > 0) {
+          tableBody.innerHTML = data.data.history.map(game => `
+            <tr>
+              <td>
+                <i class="fas fa-${game.gameType === 'Sudoku' ? 'th' : 'route'} me-2"></i>
+                ${game.gameType}
+              </td>
+              <td>${new Date(game.createdAt).toLocaleDateString()}</td>
+              <td>
+                <span class="badge bg-${game.isCompleted ? 'success' : 'warning'}">
+                  ${game.isCompleted ? 'Completed' : 'In Progress'}
+                </span>
+              </td>
+              <td>${game.score}</td>
+              <td>
+                <a href="/games/${game.gameType.toLowerCase()}/${game.id}" class="btn btn-sm btn-primary">
+                  <i class="fas fa-play me-1"></i>Play
+                </a>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="text-center text-muted">
+                <i class="fas fa-info-circle me-2"></i>
+                No games played yet. 
+                <a href="/games" class="text-decoration-none">Start your first game!</a>
+              </td>
+            </tr>
+          `;
+        }
+      } catch (error) {
+        console.error('Error loading recent games:', error);
+        document.getElementById('recentGamesTable').innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center text-danger">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              Error loading recent games
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // Load network info
+    async function loadNetworkInfo() {
+      try {
+        const response = await fetch('/api/sui/network');
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('networkName').textContent = data.data.network;
+          document.getElementById('latestCheckpoint').textContent = data.data.latestCheckpoint.sequenceNumber;
+          document.getElementById('protocolVersion').textContent = data.data.protocolConfig.protocolVersion;
+        }
+      } catch (error) {
+        console.error('Error loading network info:', error);
+      }
+    }
+
+    // Initialize dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+      loadUserStats();
+      loadRecentGames();
+      loadNetworkInfo();
+    });

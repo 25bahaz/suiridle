@@ -1,0 +1,185 @@
+extends layout
+
+block content
+  // Hero Section
+  .hero-section.text-center.py-5.bg-gradient-primary.text-white.rounded-3.mb-5
+    .container
+      h1.display-4.fw-bold.mb-4
+        i.fas.fa-gamepad.me-3
+        | Welcome to Suiridle
+      p.lead.mb-4 Play blockchain-powered games on the Sui network
+      p.mb-4 Experience the future of gaming with decentralized puzzles and mazes
+      
+      if user
+        a.btn.btn-light.btn-lg.me-3(href="/games")
+          i.fas.fa-play.me-2
+          | Start Playing
+        a.btn.btn-outline-light.btn-lg(href="/dashboard")
+          i.fas.fa-trophy.me-2
+          | View Dashboard
+      else
+        a.btn.btn-light.btn-lg.me-3(href="/register")
+          i.fas.fa-user-plus.me-2
+          | Get Started
+        a.btn.btn-outline-light.btn-lg(href="/login")
+          i.fas.fa-sign-in-alt.me-2
+          | Login
+
+  // Games Section
+  section.games-section.mb-5
+    h2.text-center.mb-5
+      i.fas.fa-puzzle-piece.me-2
+      | Available Games
+    
+    .row.g-4
+      .col-md-6
+        .card.h-100.shadow-sm
+          .card-body.text-center
+            i.fas.fa-th.fa-3x.text-primary.mb-3
+            h3.card-title Sudoku
+            p.card-text Classic number puzzle game with blockchain verification
+            ul.list-unstyled.text-start
+              li
+                i.fas.fa-check.text-success.me-2
+                | 9x9 grid puzzles
+              li
+                i.fas.fa-check.text-success.me-2
+                | Multiple difficulty levels
+              li
+                i.fas.fa-check.text-success.me-2
+                | On-chain solution verification
+            a.btn.btn-primary(href="/games/sudoku")
+              i.fas.fa-play.me-2
+              | Play Sudoku
+      
+      .col-md-6
+        .card.h-100.shadow-sm
+          .card-body.text-center
+            i.fas.fa-route.fa-3x.text-success.mb-3
+            h3.card-title Mysten Labyrinth
+            p.card-text Navigate through procedurally generated mazes
+            ul.list-unstyled.text-start
+              li
+                i.fas.fa-check.text-success.me-2
+                | Procedurally generated mazes
+              li
+                i.fas.fa-check.text-success.me-2
+                | Multiple sizes available
+              li
+                i.fas.fa-check.text-success.me-2
+                | Path verification on-chain
+            a.btn.btn-success(href="/games/maze")
+              i.fas.fa-play.me-2
+              | Play Maze
+
+  // Features Section
+  section.features-section.mb-5
+    h2.text-center.mb-5
+      i.fas.fa-star.me-2
+      | Why Choose Suiridle?
+    
+    .row.g-4
+      .col-md-4
+        .text-center
+          i.fas.fa-shield-alt.fa-3x.text-primary.mb-3
+          h4 Secure
+          p.text-muted All game logic and solutions are verified on the Sui blockchain
+      
+      .col-md-4
+        .text-center
+          i.fas.fa-trophy.fa-3x.text-warning.mb-3
+          h4 Competitive
+          p.text-muted Compete with other players and climb the leaderboards
+      
+      .col-md-4
+        .text-center
+          i.fas.fa-gift.fa-3x.text-success.mb-3
+          h4 Rewards
+          p.text-muted Earn rewards and achievements for completing games
+
+  // Stats Section
+  if user
+    section.stats-section.mb-5
+      h2.text-center.mb-5
+        i.fas.fa-chart-bar.me-2
+        | Your Stats
+      
+      .row.g-4
+        .col-md-3
+          .card.text-center
+            .card-body
+              i.fas.fa-gamepad.fa-2x.text-primary.mb-2
+              h3.card-title#totalGames 0
+              p.card-text Total Games
+        .col-md-3
+          .card.text-center
+            .card-body
+              i.fas.fa-trophy.fa-2x.text-warning.mb-2
+              h3.card-title#totalScore 0
+              p.card-text Total Score
+        .col-md-3
+          .card.text-center
+            .card-body
+              i.fas.fa-check-circle.fa-2x.text-success.mb-2
+              h3.card-title#completedGames 0
+              p.card-text Completed
+        .col-md-3
+          .card.text-center
+            .card-body
+              i.fas.fa-star.fa-2x.text-info.mb-2
+              h3.card-title#averageScore 0
+              p.card-text Avg Score
+
+  // Network Info Section
+  section.network-section.mb-5
+    .card
+      .card-header
+        h3.mb-0
+          i.fas.fa-network-wired.me-2
+          | Sui Network Status
+      .card-body
+        .row
+          .col-md-6
+            p
+              strong Network: 
+              span#networkName -
+            p
+              strong Latest Checkpoint: 
+              span#latestCheckpoint -
+          .col-md-6
+            p
+              strong Protocol Version: 
+              span#protocolVersion -
+            p
+              strong Chain ID: 
+              span#chainId -
+
+block scripts
+  script.
+    // Load user stats if logged in
+    if (document.querySelector('#totalGames')) {
+      fetch('/api/games/stats/#{user ? user.suiAddress : ""}')
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            document.getElementById('totalGames').textContent = data.data.totalGames;
+            document.getElementById('totalScore').textContent = data.data.totalScore;
+            document.getElementById('completedGames').textContent = data.data.completedGames;
+            document.getElementById('averageScore').textContent = Math.round(data.data.averageScore);
+          }
+        })
+        .catch(error => console.error('Error loading stats:', error));
+    }
+
+    // Load network info
+    fetch('/api/sui/network')
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          document.getElementById('networkName').textContent = data.data.network;
+          document.getElementById('latestCheckpoint').textContent = data.data.latestCheckpoint.sequenceNumber;
+          document.getElementById('protocolVersion').textContent = data.data.protocolConfig.protocolVersion;
+          document.getElementById('chainId').textContent = data.data.protocolConfig.chainId;
+        }
+      })
+      .catch(error => console.error('Error loading network info:', error));

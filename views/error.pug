@@ -1,0 +1,23 @@
+extends layout
+
+block content
+  .row.justify-content-center
+    .col-md-6.text-center
+      .error-page
+        i.fas.fa-bug.fa-5x.text-danger.mb-4
+        h1.display-4.text-danger.mb-4 Oops!
+        h2.mb-4 Something went wrong
+        p.lead.mb-4 We're sorry, but something unexpected happened. Please try again later.
+        
+        if error && error.stack
+          .alert.alert-info.text-start
+            h5 Debug Information:
+            pre.small #{error.stack}
+        
+        .d-grid.gap-2.d-md-block
+          a.btn.btn-primary.btn-lg.me-md-2(href="/")
+            i.fas.fa-home.me-2
+            | Go Home
+          a.btn.btn-outline-secondary.btn-lg(href="javascript:history.back()")
+            i.fas.fa-arrow-left.me-2
+            | Go Back

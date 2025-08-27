@@ -23,7 +23,7 @@ public struct Direction has copy ,drop, store {
 
 // if y 0 or width-1 x should be 1 2 3 4 5 6 7 ... width-2
 fun generate_random_enterance(
-    r: & Random,
+    r: &Random,
     width: u8, 
     height: u8, 
     ctx: &mut TxContext
@@ -53,7 +53,9 @@ fun generate_random_exit(
 
 }
 
-fun shuffle(r: & Random)
+fun shuffle(r: &Random, dir: &mut vector<Direction>) {
+
+}
 
 fun carve(maze: &mut vector<vector<u8>>, y: u8, x: u8, width: u8, height: u8) {
     let current_cell = vector::borrow_mut(vector::borrow_mut(maze, y as u64), x as u64);
@@ -69,7 +71,7 @@ fun carve(maze: &mut vector<vector<u8>>, y: u8, x: u8, width: u8, height: u8) {
     shuffle(&mut directions); 
 }
 
-fun generate_maze(r: & Random, width: u8, height: u8, ctx: &mut TxContext): vector<vector<u8>> {
+fun generate_maze(r: &Random, width: u8, height: u8, ctx: &mut TxContext): vector<vector<u8>> {
     let (enterance_y, enterance_x) = generate_random_enterance(r, width, height, ctx);
     let (exit_y, exit_x) = generate_random_exit(r, enterance_y, enterance_x, width, height);
     
@@ -95,7 +97,7 @@ fun generate_maze(r: & Random, width: u8, height: u8, ctx: &mut TxContext): vect
     (maze)
 }
 
-public fun init_maze_board(r: & Random, width: u8, height: u8, ctx: &mut TxContext): MazeBoard {
+public fun init_maze_board(r: &Random, width: u8, height: u8, ctx: &mut TxContext): MazeBoard {
 
     let maze = generate_maze(r, width, height, ctx);
 
