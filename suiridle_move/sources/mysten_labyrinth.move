@@ -35,11 +35,11 @@ public struct Cell has copy, drop, store {
 
 // if y 0 or width-1 x should be 1 2 3 4 5 6 7 ... width-2
 // @def: function to generate random entrance 
-// @params Random object reference
-// @params width of the maze
-// @params height of the maze
-// @params ctx
-/// @returns (y: u8, x: u8) point of entrance 
+// @params: shared random object
+// @params: width of the maze
+// @params: height of the maze
+// @params: ctx
+/// @returns: (y: u8, x: u8) point of entrance 
 public(package) fun generate_random_entrance(
     r: &Random,
     width: u8, 
@@ -59,11 +59,11 @@ public(package) fun generate_random_entrance(
 }
 
 // @def: function to generate exit according to random entrance
-// @params y axis of entrance
-// @params x axis of entrance
-// @params width of the maze
-// @params height of the maze
-/// @returns (y: u8, x: u8) point of exit 
+// @params: y axis of entrance
+// @params: x axis of entrance
+// @params: width of the maze
+// @params: height of the maze
+/// @returns: (y: u8, x: u8) point of exit 
 fun generate_random_exit(
     entrance_y: u8, 
     entrance_x: u8,
@@ -79,6 +79,11 @@ fun generate_random_exit(
 // Shuffle directions (Fisher–Yates)
 // --------------------------------------------------
 
+// @def: function to shuffle directions
+// @params: shared random object
+// @params: directions vector
+// @params: tx context
+/// @returns: no returns
 fun shuffle(
     r: &Random, 
     dir: &mut vector<Direction>,
@@ -100,6 +105,15 @@ fun shuffle(
 // Carve maze paths (non-recursive DFS using stack)
 // --------------------------------------------------
 
+// @def: function to carve paths
+// @params: shared random object
+// @params: 2d maze vector
+// @params: y axis of entrance
+// @params: x axis of entrance
+// @params: width of the maze 
+// @params: height of the maze
+// @params: tx context
+/// @returns: no returns
 fun carve(
     r: &Random,
     maze: &mut vector<vector<u8>>, 
@@ -130,7 +144,6 @@ fun carve(
         let mut dirs = vector<Direction>[ u, ri, d, l ];
         shuffle(r, &mut dirs, ctx);
 
-        let mut moved = false;
         let mut i = 0;
         let len = vector::length(&dirs);
         while (i < len) {
@@ -143,20 +156,19 @@ fun carve(
                 if (target == 0) {
                     vector::push_back(&mut stack, Cell { y: cy, x: cx });
                     vector::push_back(&mut stack, Cell { y: ny, x: nx});
-                    moved = true;
                     break
                 }
             };
             i = i + 1;
         };
-        // If no direction works, backtracks automatically
+        // if no direction works, backtracks automatically
     };
 }
 
 // @def: function to init all zero's 2d vector -> empty maze
-// @params width of the maze
-// @params height of the maze
-/// @returns empty_maze 2d vector
+// @params: width of the maze
+// @params: height of the maze
+/// @returns: empty_maze 2d vector
 fun init_empty_maze(
     width: u8, 
     height: u8
@@ -176,7 +188,12 @@ fun init_empty_maze(
     maze
 }
 
-
+// @def: function to generate random maze
+// @params: shared random object
+// @params: width of the maze
+// @params: height of the maze
+// @params: tx context
+/// @returns: 2d maze vector
 fun generate_maze(
     r: &Random, 
     width: u8, 
@@ -200,6 +217,12 @@ fun generate_maze(
 // Public entry: Init MazeBoard object
 // --------------------------------------------------
 
+// @def: function to init maze board for game
+// @params: shared random object
+// @params: width of the maze
+// @params: height of the maze
+// @params: tx context
+/// @returns: MazeBoard
 public fun init_maze_board(
     r: &Random, 
     width: u8, 
